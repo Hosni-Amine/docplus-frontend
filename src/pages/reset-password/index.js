@@ -66,6 +66,7 @@ const ResetPasswordV1 = () => {
     const confirmationToken = localStorage.getItem('confirmationToken')
     if (!confirmationToken) {
       router.push('/login')
+      
       return
     }
     setToken(confirmationToken)
@@ -77,16 +78,20 @@ const ResetPasswordV1 = () => {
 
     if (!values.newPassword || !values.confirmNewPassword) {
       setError('Please fill in all password fields')
+
       return
+
     }
 
     if (values.newPassword.length < 8) {
       setError('Password must be at least 8 characters long')
+
       return
     }
 
     if (values.newPassword !== values.confirmNewPassword) {
       setError('Passwords do not match')
+
       return
     }
 

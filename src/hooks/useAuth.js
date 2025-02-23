@@ -18,6 +18,7 @@ export const useAuth = () => {
         context.setUser(response.user)
         window.localStorage.setItem('accessToken', response.token)
         window.localStorage.setItem('userData', JSON.stringify(response.user))
+        
         return { success: true, data: response }
       }
 

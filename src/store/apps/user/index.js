@@ -20,6 +20,7 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+    
     return config
   },
   error => {
@@ -42,6 +43,7 @@ export const addUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post('/user', userData)
+
       return response.data
     } catch (error) {
       if (error.response) {

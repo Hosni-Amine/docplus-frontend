@@ -10,6 +10,7 @@ const navigation = () => {
     {
       sectionTitle: 'Apps & Pages'
     },
+
     // {
     //   title: 'Email',
     //   icon: 'tabler:mail',
@@ -25,6 +26,7 @@ const navigation = () => {
       icon: 'tabler:calendar',
       path: '/apps/calendar'
     },
+
     // {
     //   title: 'Doctors',
     //   icon: 'tabler:file-dollar',
@@ -96,6 +98,7 @@ const navigation = () => {
         }
       ]
     },
+    
     // {
     //   title: 'Pages',
     //   icon: 'tabler:file',
