@@ -20,8 +20,8 @@ import BlankLayout from 'src/@core/layouts/BlankLayout'
 // ** Demo Imports
 import FooterIllustrationsV2 from 'src/views/pages/auth/FooterIllustrationsV2'
 
-// ** Service Imports
-import { AuthService } from 'src/services/auth.service'
+// ** Auth Imports
+import { useAuth } from 'src/auth'
 
 // ** State Import
 import { useState } from 'react'
@@ -75,6 +75,7 @@ const ForgotPassword = () => {
   // ** Hooks
   const theme = useTheme()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
+  const { forgotPassword } = useAuth()
 
   // ** react-hook-form
   const {
@@ -102,7 +103,7 @@ const ForgotPassword = () => {
         throw new Error('Email is required')
       }
 
-      const response = await AuthService.forgotPassword(email)
+      const response = await forgotPassword(email)
       console.log('Forgot password response:', response)
       setSuccess('Password reset link has been sent to your email')
     } catch (err) {

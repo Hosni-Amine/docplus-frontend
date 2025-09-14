@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000',
+  BASE_URL: process.env.NEXT_PUBLIC_API_URL,
   TIMEOUT: 10000,
   HEADERS: {
     'Content-Type': 'application/json',
@@ -10,10 +10,21 @@ export const API_CONFIG = {
   }
 }
 
+console.log('🌐 API Config Debug:', {
+  BASE_URL: API_CONFIG.BASE_URL,
+  TIMEOUT: API_CONFIG.TIMEOUT,
+  HEADERS: API_CONFIG.HEADERS,
+  env: process.env.NODE_ENV,
+  allEnvVars: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NODE_ENV: process.env.NODE_ENV
+  }
+})
+
 // ** Environment-specific configurations
 export const ENV_CONFIG = {
   development: {
-    API_URL: 'http://localhost:4000',
+    API_URL: process.env.NEXT_PUBLIC_API_URL,
     TIMEOUT: 15000
   },
   production: {
@@ -21,7 +32,7 @@ export const ENV_CONFIG = {
     TIMEOUT: 10000
   },
   test: {
-    API_URL: 'http://localhost:4000',
+    API_URL: process.env.NEXT_PUBLIC_API_URL,
     TIMEOUT: 5000
   }
 }

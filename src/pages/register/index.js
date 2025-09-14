@@ -32,14 +32,14 @@ import toast from 'react-hot-toast'
 import Icon from 'src/@core/components/icon'
 
 // ** Custom Component Import
-import AuthLanguageSwitcher from 'src/@core/components/auth/AuthLanguageSwitcher'
+import LanguageDropdown from 'src/@core/layouts/components/shared-components/LanguageDropdown'
 
 // ** Layout Import
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 
 // ** Hooks
 import { useSettings } from 'src/@core/hooks/useSettings'
-import { useAuth } from 'src/hooks/useAuth'
+import { useAuth } from 'src/auth'
 
 // ** Demo Imports
 import FooterIllustrationsV2 from 'src/views/pages/auth/FooterIllustrationsV2'
@@ -89,7 +89,7 @@ const Register = () => {
   const { settings } = useSettings()
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
   const router = useRouter()
-  const { createUser } = useAuth()
+  const { register } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setErrorState] = useState(null)
 
@@ -179,7 +179,7 @@ const Register = () => {
       // Remove confirmPassword from data before sending
       const { confirmPassword, ...userData } = data
 
-      const result = await createUser(userData)
+      const result = await register(userData)
 
       console.log('🔍 REGISTER RESULT:', result)
 
@@ -192,10 +192,10 @@ const Register = () => {
         toast.success('Account created successfully! Please verify your email with the OTP sent.')
         router.push('/pages/auth/verify-email-v1?otpSent=true')
       } else {
-        setErrorState(result.error || 'Registration failed')
+        setErrorState(result.error || t('auth.register.error'))
       }
     } catch (error) {
-      setErrorState(error.message || 'An error occurred during registration')
+      setErrorState(error.message || t('auth.register.error'))
     } finally {
       setLoading(false)
     }
@@ -233,7 +233,7 @@ const Register = () => {
             zIndex: 1
           }}
         >
-          <AuthLanguageSwitcher />
+          <LanguageDropdown settings={settings} saveSettings={() => {}} />
         </Box>
         <Box
           sx={{
@@ -275,11 +275,9 @@ const Register = () => {
             </svg>
             <Box sx={{ my: 6 }}>
               <Typography variant='h3' sx={{ mb: 1.5 }}>
-                {t('auth.register.title', 'Adventure starts here')} 🚀
+                {t('auth.register.title')} 🚀
               </Typography>
-              <Typography sx={{ color: 'text.secondary' }}>
-                {t('auth.register.subtitle', 'Make your app management easy and fun!')}
-              </Typography>
+              <Typography sx={{ color: 'text.secondary' }}>{t('auth.register.subtitle')}</Typography>
             </Box>
 
             {error && (
@@ -448,11 +446,11 @@ const Register = () => {
                   control={control}
                   render={({ field: { value, onChange, onBlur } }) => (
                     <FormControl fullWidth error={Boolean(errors.role)}>
-                      <InputLabel>Role</InputLabel>
-                      <Select value={value} onBlur={onBlur} onChange={onChange} label='Role'>
-                        <MenuItem value='USER'>User</MenuItem>
-                        <MenuItem value='ADMIN'>Admin</MenuItem>
-                        <MenuItem value='MODERATOR'>Moderator</MenuItem>
+                      <InputLabel>{t('common.role')}</InputLabel>
+                      <Select value={value} onBlur={onBlur} onChange={onChange} label={t('common.role')}>
+                        <MenuItem value='USER'>{t('common.user')}</MenuItem>
+                        <MenuItem value='ADMIN'>{t('common.admin')}</MenuItem>
+                        <MenuItem value='MODERATOR'>{t('common.moderator')}</MenuItem>
                       </Select>
                       {errors.role && (
                         <Typography variant='caption' color='error' sx={{ mt: 1, ml: 2 }}>

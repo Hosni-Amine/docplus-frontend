@@ -5,7 +5,6 @@ import jwt from 'jsonwebtoken'
 import mock from 'src/@fake-db/mock'
 
 // ** Default AuthConfig
-import defaultAuthConfig from 'src/configs/auth'
 
 const users = [
   {

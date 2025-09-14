@@ -8,35 +8,46 @@ const path = require('path')
 module.exports = {
   trailingSlash: true,
   reactStrictMode: false,
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/login',
+        permanent: false
+      }
+    ]
+  },
   async rewrites() {
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://docplus-backend-9lvk.onrender.com'
+
     return [
       {
         source: '/api/auth/:path*',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/auth/:path*'
+        destination: `${backendUrl}/api/auth/:path*`
       },
       {
         source: '/api/user/:path*',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/user/:path*'
+        destination: `${backendUrl}/api/user/:path*`
       },
       {
         source: '/api/table/:path*',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/table/:path*'
+        destination: `${backendUrl}/api/table/:path*`
       },
       {
         source: '/api/vertical-nav/:path*',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/vertical-nav/:path*'
+        destination: `${backendUrl}/api/vertical-nav/:path*`
       },
       {
         source: '/api/auth/request-reset-password',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/auth/request-reset-password'
+        destination: `${backendUrl}/api/auth/request-reset-password`
       },
       {
         source: '/api/auth/reset-password',
-        destination: 'https://docplus-backend-9lvk.onrender.com/api/auth/reset-password'
+        destination: `${backendUrl}/api/auth/reset-password`
       },
       {
         source: '/apps/:path*',
-        destination: 'https://docplus-backend-9lvk.onrender.com/apps/:path*'
+        destination: `${backendUrl}/apps/:path*`
       }
     ]
   },

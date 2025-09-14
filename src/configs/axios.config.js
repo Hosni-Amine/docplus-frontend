@@ -8,6 +8,13 @@ const axiosInstance = axios.create({
   headers: API_CONFIG.HEADERS
 })
 
+console.log('🔧 Axios Config Debug:', {
+  baseURL: API_CONFIG.BASE_URL,
+  timeout: API_CONFIG.TIMEOUT,
+  headers: API_CONFIG.HEADERS,
+  env: process.env.NODE_ENV
+})
+
 // Add request interceptor to dynamically add token
 axiosInstance.interceptors.request.use(
   config => {

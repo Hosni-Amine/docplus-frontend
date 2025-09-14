@@ -332,6 +332,10 @@
     "paste": "Paste",
     "cut": "Cut",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "role": "Role",
+    "user": "User",
+    "admin": "Admin",
+    "moderator": "Moderator"
   }
 }

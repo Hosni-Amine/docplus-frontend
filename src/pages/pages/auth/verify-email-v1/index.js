@@ -22,10 +22,10 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
 // ** Hooks
-import { useAuth } from 'src/hooks/useAuth'
+import { useAuth } from 'src/auth'
 
 // ** Custom Component Import
-import AuthLanguageSwitcher from 'src/@core/components/auth/AuthLanguageSwitcher'
+import LanguageDropdown from 'src/@core/layouts/components/shared-components/LanguageDropdown'
 
 // ** Configs
 import themeConfig from 'src/configs/themeConfig'
@@ -194,33 +194,13 @@ const VerifyEmailV1 = () => {
       if (result.success) {
         toast.success('Email verified successfully!')
 
-        // Store JWT token if provided
-        if (result.data?.token) {
-          localStorage.setItem('accessToken', result.data.token)
-        }
-
-        // Store user data if provided
-        if (result.data?.user) {
-          console.log('✅ Storing user data from backend:', result.data.user)
-          localStorage.setItem('userData', JSON.stringify(result.data.user))
-        } else {
-          // If no user data in response, create a basic user object
-          console.log('⚠️ No user data from backend, creating basic user object')
-
-          const basicUser = {
-            email: email,
-            id: Date.now(), // Temporary ID
-            name: email.split('@')[0], // Use email prefix as name
-            verified: true
-          }
-          localStorage.setItem('userData', JSON.stringify(basicUser))
-        }
-
         // Clear OTP-related data
         localStorage.removeItem('otpConfirmationToken')
 
-        // Force page reload to refresh auth context
-        window.location.href = '/'
+        // Wait a moment for auth context to update, then navigate
+        setTimeout(() => {
+          router.push('/dashboards/analytics')
+        }, 200)
       } else {
         setError(result.error || 'Invalid OTP code')
       }
@@ -248,7 +228,7 @@ const VerifyEmailV1 = () => {
           zIndex: 1
         }}
       >
-        <AuthLanguageSwitcher />
+        <LanguageDropdown settings={{}} saveSettings={() => {}} />
       </Box>
       <AuthIllustrationV1Wrapper>
         <Card>

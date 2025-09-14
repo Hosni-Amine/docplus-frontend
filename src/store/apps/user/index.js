@@ -4,7 +4,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import axios from 'axios'
 
 // ** API Config
-import { API_CONFIG } from 'src/config/api.config'
+import { API_CONFIG } from 'src/configs/api.config'
 
 // ** Create axios instance with config
 const axiosInstance = axios.create({
@@ -20,7 +20,7 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
-    
+
     return config
   },
   error => {
@@ -38,21 +38,18 @@ export const fetchData = createAsyncThunk('appUsers/fetchData', async params => 
 })
 
 // ** Add User
-export const addUser = createAsyncThunk(
-  'appUsers/addUser', 
-  async (userData, { rejectWithValue }) => {
-    try {
-      const response = await axiosInstance.post('/user', userData)
+export const addUser = createAsyncThunk('appUsers/addUser', async (userData, { rejectWithValue }) => {
+  try {
+    const response = await axiosInstance.post('/user', userData)
 
-      return response.data
-    } catch (error) {
-      if (error.response) {
-        return rejectWithValue(error.response.data)
-      }
-      throw error
+    return response.data
+  } catch (error) {
+    if (error.response) {
+      return rejectWithValue(error.response.data)
     }
+    throw error
   }
-)
+})
 
 // ** Delete User
 export const deleteUser = createAsyncThunk('appUsers/deleteUser', async (id, { getState, dispatch }) => {

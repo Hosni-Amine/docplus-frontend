@@ -1,12 +1,13 @@
 import i18n from 'i18next'
-import Backend from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 
-i18n
+// Import translation files directly
+import enTranslation from '../../public/locales/en.json'
+import arTranslation from '../../public/locales/ar.json'
+import frTranslation from '../../public/locales/fr.json'
 
-  // Enables the i18next backend
-  .use(Backend)
+i18n
 
   // Enable automatic language detection
   .use(LanguageDetector)
@@ -15,12 +16,8 @@ i18n
   .use(initReactI18next)
   .init({
     lng: 'en',
-    backend: {
-      /* translation file path */
-      loadPath: '/locales/{{lng}}.json'
-    },
     fallbackLng: 'en',
-    debug: true,
+    debug: false,
     keySeparator: '.',
     react: {
       useSuspense: false
@@ -28,6 +25,17 @@ i18n
     interpolation: {
       escapeValue: false,
       formatSeparator: ','
+    },
+    resources: {
+      en: {
+        translation: enTranslation
+      },
+      ar: {
+        translation: arTranslation
+      },
+      fr: {
+        translation: frTranslation
+      }
     }
   })
 

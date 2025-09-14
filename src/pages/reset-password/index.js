@@ -66,7 +66,7 @@ const ResetPasswordV1 = () => {
     const confirmationToken = localStorage.getItem('confirmationToken')
     if (!confirmationToken) {
       router.push('/login')
-      
+
       return
     }
     setToken(confirmationToken)
@@ -80,7 +80,6 @@ const ResetPasswordV1 = () => {
       setError('Please fill in all password fields')
 
       return
-
     }
 
     if (values.newPassword.length < 8) {
