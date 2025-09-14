@@ -6,7 +6,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL
 export const AuthService = {
   async login(email, password) {
     try {
-      const response = await axios.post(`${API_URL}/api/user`, {
+      const response = await axios.post('/api/user', {
         login: email,
         password
       })
@@ -40,13 +40,13 @@ export const AuthService = {
         role: userData.role.toUpperCase()
       }
 
-      const response = await axios.post(`${API_URL}/api/user`, sanitizedData)
+      const response = await axios.post('/api/user', sanitizedData)
 
       // Automatically request OTP after successful user creation
       try {
         console.log('🔄 Auto-requesting OTP after user creation...')
 
-        const otpResponse = await axios.post(`${API_URL}/api/auth/request-otp`, {
+        const otpResponse = await axios.post('/api/auth/request-otp', {
           email: sanitizedData.email
         })
         console.log('✅ Auto OTP request successful:', otpResponse.data)
@@ -82,7 +82,7 @@ export const AuthService = {
   async verifyOTP(email, otpCode, otpConfirmationToken) {
     try {
       console.log('🔐 VERIFY OTP API CALL:')
-      console.log('URL:', `${API_URL}/api/auth/verify-otp`)
+      console.log('URL:', `/api/auth/verify-otp`)
       console.log('Data:', { email, otp_code: otpCode, otp_confirmation_token: otpConfirmationToken })
 
       // Use the exact format the backend expects
@@ -94,7 +94,7 @@ export const AuthService = {
 
       console.log('🔍 Sending exact backend format:', requestData)
 
-      const response = await axios.post(`${API_URL}/api/auth/verify-otp`, requestData)
+      const response = await axios.post('/api/auth/verify-otp', requestData)
 
       console.log('✅ OTP VERIFICATION RESPONSE:', response.data)
 
@@ -122,10 +122,10 @@ export const AuthService = {
   async requestOTP(email) {
     try {
       console.log('📧 REQUEST OTP API CALL:')
-      console.log('URL:', `${API_URL}/api/auth/request-otp`)
+      console.log('URL:', `/api/auth/request-otp`)
       console.log('Email:', email)
 
-      const response = await axios.post(`${API_URL}/api/auth/request-otp`, {
+      const response = await axios.post('/api/auth/request-otp', {
         email: email
       })
 

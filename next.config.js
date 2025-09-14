@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* eslint-disable */
 const path = require('path')
 
 /** @type {import('next').NextConfig} */
@@ -8,6 +8,18 @@ const path = require('path')
 module.exports = {
   trailingSlash: true,
   reactStrictMode: false,
+  async rewrites() {
+    return [
+      {
+        source: '/api/auth/:path*',
+        destination: 'https://docplus-backend-9lvk.onrender.com/api/auth/:path*'
+      },
+      {
+        source: '/api/user/:path*',
+        destination: 'https://docplus-backend-9lvk.onrender.com/api/user/:path*'
+      }
+    ]
+  },
   webpack: config => {
     config.resolve.alias = {
       ...config.resolve.alias,

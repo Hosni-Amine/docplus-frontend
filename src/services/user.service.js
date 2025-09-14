@@ -2,7 +2,6 @@
 import axios from 'axios'
 
 // ** API Configuration
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 
 // ** User Service
 class UserService {
@@ -11,7 +10,7 @@ class UserService {
     try {
       console.log('👤 FETCHING CURRENT USER...')
 
-      const response = await axios.get(`${API_URL}/api/user/me`, {
+      const response = await axios.get('/api/user/me', {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
           'Content-Type': 'application/json'
@@ -44,7 +43,7 @@ class UserService {
     try {
       console.log('👤 UPDATING USER PROFILE...')
 
-      const response = await axios.put(`${API_URL}/api/user/me`, userData, {
+      const response = await axios.put('/api/user/me', userData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
           'Content-Type': 'application/json'
