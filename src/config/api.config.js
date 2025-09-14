@@ -29,6 +29,7 @@ export const ENV_CONFIG = {
 // ** Get current environment config
 export const getCurrentConfig = () => {
   const env = process.env.NODE_ENV || 'development'
+
   return {
     ...API_CONFIG,
     ...ENV_CONFIG[env]
