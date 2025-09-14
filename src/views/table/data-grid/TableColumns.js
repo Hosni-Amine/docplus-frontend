@@ -177,7 +177,7 @@ const TableColumns = () => {
       />
       <DataGrid
         autoHeight
-        rows={rows}
+        rows={rows || []}
         columns={columns}
         disableRowSelectionOnClick
         pageSizeOptions={[7, 10, 25, 50]}

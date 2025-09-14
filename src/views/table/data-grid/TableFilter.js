@@ -163,7 +163,7 @@ const TableColumns = () => {
         paginationModel={paginationModel}
         slots={{ toolbar: QuickSearchToolbar }}
         onPaginationModelChange={setPaginationModel}
-        rows={filteredData.length ? filteredData : data}
+        rows={filteredData.length ? filteredData : data || []}
         sx={{
           '& .MuiSvgIcon-root': {
             fontSize: '1.125rem'

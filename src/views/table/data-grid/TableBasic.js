@@ -53,7 +53,7 @@ const TableBasic = () => {
     <Card>
       <CardHeader title='Basic' />
       <Box sx={{ height: 500 }}>
-        <DataGrid columns={columns} rows={rows.slice(0, 10)} />
+        <DataGrid columns={columns} rows={(rows || []).slice(0, 10)} />
       </Box>
     </Card>
   )

@@ -181,7 +181,7 @@ const TableServerSide = () => {
       <DataGrid
         autoHeight
         pagination
-        rows={rows}
+        rows={rows || []}
         rowCount={total}
         columns={columns}
         checkboxSelection

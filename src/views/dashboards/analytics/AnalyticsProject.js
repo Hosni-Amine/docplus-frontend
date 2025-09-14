@@ -149,9 +149,15 @@ const AnalyticsProject = () => {
   const [value, setValue] = useState('')
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 5 })
   useEffect(() => {
-    axios.get('/pages/profile-table', { params: { q: value } }).then(response => {
-      setData(response.data)
-    })
+    axios
+      .get('/pages/profile-table', { params: { q: value } })
+      .then(response => {
+        setData(response.data || [])
+      })
+      .catch(error => {
+        console.error('Error fetching profile table data:', error)
+        setData([])
+      })
   }, [value])
 
   const handleFilter = val => {
@@ -174,7 +180,7 @@ const AnalyticsProject = () => {
       <DataGrid
         autoHeight
         pagination
-        rows={data}
+        rows={data || []}
         rowHeight={62}
         columns={columns}
         checkboxSelection

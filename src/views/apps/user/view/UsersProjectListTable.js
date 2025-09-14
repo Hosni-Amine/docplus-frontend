@@ -96,7 +96,7 @@ const InvoiceListTable = () => {
       </CardContent>
       <DataGrid
         autoHeight
-        rows={data}
+        rows={data || []}
         rowHeight={60}
         columns={columns}
         disableRowSelectionOnClick

@@ -153,7 +153,7 @@ const PermissionsTable = () => {
             <TableHeader value={value} handleFilter={handleFilter} />
             <DataGrid
               autoHeight
-              rows={store.data}
+              rows={store.data || []}
               columns={columns}
               disableRowSelectionOnClick
               pageSizeOptions={[10, 25, 50]}

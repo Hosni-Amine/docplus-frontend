@@ -133,7 +133,7 @@ const TableSelection = () => {
       <CardHeader title='Selection' />
       <DataGrid
         autoHeight
-        rows={rows}
+        rows={rows || []}
         columns={columns}
         checkboxSelection
         pageSizeOptions={[7, 10, 25, 50]}

@@ -192,7 +192,7 @@ const InvoiceListTable = ({ invoiceData }) => {
         autoHeight
         rowHeight={54}
         columns={columns}
-        rows={invoiceData}
+        rows={invoiceData || []}
         disableRowSelectionOnClick
         pageSizeOptions={[7, 10, 25, 50]}
         paginationModel={paginationModel}

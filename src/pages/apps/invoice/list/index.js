@@ -330,7 +330,7 @@ const InvoiceList = () => {
               autoHeight
               pagination
               rowHeight={62}
-              rows={store.data}
+              rows={store.data || []}
               columns={columns}
               checkboxSelection
               disableRowSelectionOnClick

@@ -1,11 +1,8 @@
-// ** Third Party Imports
-import axios from 'axios'
-
 // ** Demo Components Imports
 import UserProfile from 'src/views/pages/user-profile/UserProfile'
 
-const UserProfileTab = ({ tab, data }) => {
-  return <UserProfile tab={tab} data={data} />
+const UserProfileTab = ({ tab }) => {
+  return <UserProfile tab={tab} />
 }
 
 export const getStaticPaths = () => {
@@ -21,12 +18,8 @@ export const getStaticPaths = () => {
 }
 
 export const getStaticProps = async ({ params }) => {
-  const res = await axios.get('/pages/profile', { params: { tab: params?.tab } })
-  const data = res.data
-
   return {
     props: {
-      data,
       tab: params?.tab
     }
   }

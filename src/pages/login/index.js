@@ -8,35 +8,28 @@ import { useRouter } from 'next/router'
 // ** MUI Components
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Divider from '@mui/material/Divider'
-import Checkbox from '@mui/material/Checkbox'
+
 import Typography from '@mui/material/Typography'
-import IconButton from '@mui/material/IconButton'
 import Box from '@mui/material/Box'
+import CircularProgress from '@mui/material/CircularProgress'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
-import InputAdornment from '@mui/material/InputAdornment'
 import MuiFormControlLabel from '@mui/material/FormControlLabel'
 
 // ** Custom Component Import
 import CustomTextField from 'src/@core/components/mui/text-field'
-
-// ** Icon Imports
-import Icon from 'src/@core/components/icon'
+import AuthLanguageSwitcher from 'src/@core/components/auth/AuthLanguageSwitcher'
 
 // ** Third Party Imports
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+import { useTranslation } from 'react-i18next'
 
 // ** Hooks
 import { useAuth } from 'src/hooks/useAuth'
 import useBgColor from 'src/@core/hooks/useBgColor'
 import { useSettings } from 'src/@core/hooks/useSettings'
-
-// ** Configs
-import themeConfig from 'src/configs/themeConfig'
-import authConfig from 'src/configs/auth'
 
 // ** Layout Import
 import BlankLayout from 'src/@core/layouts/BlankLayout'
@@ -82,16 +75,14 @@ const FormControlLabel = styled(MuiFormControlLabel)(({ theme }) => ({
   }
 }))
 
-const schema = yup.object().shape({
-  email: yup.string().email().required(),
-  password: yup.string().min(5).required()
-})
+// ** Validation Schema will be created inside the component
 
 const LoginPage = () => {
-  const [rememberMe, setRememberMe] = useState(true)
-  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   // ** Hooks
+  const { t, ready, i18n } = useTranslation()
   const auth = useAuth()
   const theme = useTheme()
   const bgColors = useBgColor()
@@ -99,43 +90,74 @@ const LoginPage = () => {
   const hidden = useMediaQuery(theme.breakpoints.down('md'))
   const router = useRouter()
 
+  // ** Debug translations
+  console.log('🔍 Login Translation Debug:', {
+    ready,
+    language: i18n.language,
+    hasResourceBundle: i18n.hasResourceBundle(i18n.language, 'auth'),
+    titleTranslation: t('auth.login.title'),
+    subtitleTranslation: t('auth.login.subtitle'),
+    validationTest: t('validation.email'),
+    newToPlatform: t('auth.login.newToPlatform'),
+    createAccount: t('auth.login.createAccount'),
+    allTranslations: i18n.getResourceBundle(i18n.language, 'auth')
+  })
+
+  // ** Create validation schema inside component where t is available
+  const schema = yup.object().shape({
+    email: yup.string().email(t('validation.email')).required(t('validation.emailRequired'))
+  })
+
   // ** Vars
   const { skin } = settings
 
   const {
     control,
-    setError,
     handleSubmit,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
     resolver: yupResolver(schema),
     defaultValues: {
-      email: '',
-      password: ''
+      email: ''
     }
   })
 
+  // ** Show loading if translations are not ready
+  if (!ready) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    )
+  }
+
   const onSubmit = async data => {
-    const { email, password } = data
+    const { email } = data
     try {
-      const result = await auth.login(email, password)
+      setLoading(true)
+      setError('')
+
+      // Store email for OTP verification
+      localStorage.setItem('userEmail', email)
+
+      const result = await auth.requestOTP(email)
 
       if (result.success) {
-        const returnUrl = router.query.returnUrl
-        const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
-        router.replace(redirectURL)
+        // Store OTP token if provided
+        if (result.data?.otp_confirmation_token) {
+          localStorage.setItem('otpConfirmationToken', result.data.otp_confirmation_token)
+        }
+
+        // Redirect to OTP verification page
+        router.push('/pages/auth/verify-email-v1?login=true')
       } else {
-        setError('email', {
-          type: 'manual',
-          message: result.error || 'Login failed'
-        })
+        setError(result.error || 'Failed to send OTP')
       }
     } catch (error) {
-      setError('email', {
-        type: 'manual',
-        message: error.message || 'An error occurred during login'
-      })
+      setError(error.message || 'An error occurred during login')
+    } finally {
+      setLoading(false)
     }
   }
   const imageSource = skin === 'bordered' ? 'auth-v2-login-illustration-bordered' : 'auth-v2-login-illustration'
@@ -160,6 +182,17 @@ const LoginPage = () => {
         </Box>
       ) : null}
       <RightWrapper>
+        {/* Language Switcher */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 16,
+            right: 16,
+            zIndex: 1
+          }}
+        >
+          <AuthLanguageSwitcher />
+        </Box>
         <Box
           sx={{
             p: [6, 12],
@@ -200,18 +233,13 @@ const LoginPage = () => {
             </svg>
             <Box sx={{ my: 6 }}>
               <Typography variant='h3' sx={{ mb: 1.5 }}>
-                {`Welcome to ${themeConfig.templateName}! 👋🏻`}
+                {t('auth.login.title', 'Welcome to our platform')} 👋🏻
               </Typography>
-              <Typography sx={{ color: 'text.secondary' }}>
-                Please sign-in to your account and start the adventure
-              </Typography>
+              <Typography sx={{ color: 'text.secondary' }}>{t('auth.login.subtitle')}</Typography>
             </Box>
             <Alert icon={false} sx={{ py: 3, mb: 6, ...bgColors.primaryLight, '& .MuiAlert-message': { p: 0 } }}>
-              <Typography variant='body2' sx={{ mb: 2, color: 'primary.main' }}>
-                Admin: <strong>admin@docplus.com</strong> / Pass: <strong>admin</strong>
-              </Typography>
               <Typography variant='body2' sx={{ color: 'primary.main' }}>
-                Client: <strong>client@docplus.com</strong> / Pass: <strong>client</strong>
+                {t('auth.login.noPasswordLogin')}
               </Typography>
             </Alert>
             <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
@@ -224,75 +252,34 @@ const LoginPage = () => {
                     <CustomTextField
                       fullWidth
                       autoFocus
-                      label='Email'
+                      label={t('auth.login.email')}
                       value={value}
                       onBlur={onBlur}
                       onChange={onChange}
+                      placeholder={t('auth.login.emailPlaceholder')}
                       error={Boolean(errors.email)}
                       {...(errors.email && { helperText: errors.email.message })}
                     />
                   )}
                 />
               </Box>
-              <Box sx={{ mb: 1.5 }}>
-                <Controller
-                  name='password'
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field: { value, onChange, onBlur } }) => (
-                    <CustomTextField
-                      fullWidth
-                      value={value}
-                      onBlur={onBlur}
-                      label='Password'
-                      onChange={onChange}
-                      id='auth-login-v2-password'
-                      error={Boolean(errors.password)}
-                      {...(errors.password && { helperText: errors.password.message })}
-                      type={showPassword ? 'text' : 'password'}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position='end'>
-                            <IconButton
-                              edge='end'
-                              onMouseDown={e => e.preventDefault()}
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              <Icon fontSize='1.25rem' icon={showPassword ? 'tabler:eye' : 'tabler:eye-off'} />
-                            </IconButton>
-                          </InputAdornment>
-                        )
-                      }}
-                    />
-                  )}
-                />
-              </Box>
-              <Box
-                sx={{
-                  mb: 1.75,
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
-                }}
-              >
-                <FormControlLabel
-                  label='Remember Me'
-                  control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} />}
-                />
-                <Typography component={LinkStyled} href='/forgot-password'>
-                  Forgot Password?
-                </Typography>
-              </Box>
-              <Button fullWidth type='submit' variant='contained' sx={{ mb: 4 }}>
-                Login
+
+              {error && (
+                <Alert severity='error' sx={{ mb: 4 }}>
+                  {error}
+                </Alert>
+              )}
+              <Button fullWidth type='submit' variant='contained' disabled={loading} sx={{ mb: 4 }}>
+                {loading ? t('auth.login.loading') : t('auth.login.sendOtp')}
               </Button>
-              {/* <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <Typography sx={{ color: 'text.secondary', mr: 2 }}>New on our platform?</Typography>
-                <Typography href='/register' component={LinkStyled}>
-                  Create an account
+              <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <Typography sx={{ color: 'text.secondary', mr: 2 }}>
+                  {t('auth.login.newToPlatform', 'New on our platform?')}
                 </Typography>
-              </Box> */}
+                <Typography href='/register' component={LinkStyled}>
+                  {t('auth.login.createAccount', 'Create an account')}
+                </Typography>
+              </Box>
               {/* <Divider
                 sx={{
                   color: 'text.disabled',

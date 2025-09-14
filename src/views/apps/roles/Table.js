@@ -213,7 +213,7 @@ const UserList = () => {
           <DataGrid
             autoHeight
             rowHeight={62}
-            rows={store.data}
+            rows={store.data || []}
             columns={columns}
             checkboxSelection
             disableRowSelectionOnClick

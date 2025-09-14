@@ -18,7 +18,7 @@ export const useAuth = () => {
         context.setUser(response.user)
         window.localStorage.setItem('accessToken', response.token)
         window.localStorage.setItem('userData', JSON.stringify(response.user))
-        
+
         return { success: true, data: response }
       }
 
@@ -34,9 +34,30 @@ export const useAuth = () => {
     }
   }
 
+  const createUser = async userData => {
+    const result = await AuthService.createUser(userData)
+
+    return result
+  }
+
+  const verifyOTP = async (email, otpCode, otpConfirmationToken) => {
+    const result = await AuthService.verifyOTP(email, otpCode, otpConfirmationToken)
+
+    return result
+  }
+
+  const requestOTP = async email => {
+    const result = await AuthService.requestOTP(email)
+
+    return result
+  }
+
   return {
     ...context,
-    login
+    login,
+    createUser,
+    verifyOTP,
+    requestOTP
   }
 }
 

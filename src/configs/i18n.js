@@ -20,8 +20,8 @@ i18n
       loadPath: '/locales/{{lng}}.json'
     },
     fallbackLng: 'en',
-    debug: false,
-    keySeparator: false,
+    debug: true,
+    keySeparator: '.',
     react: {
       useSuspense: false
     },

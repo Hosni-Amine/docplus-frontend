@@ -198,7 +198,7 @@ const EcommerceInvoiceTable = () => {
       <DataGrid
         autoHeight
         rowHeight={54}
-        rows={store.data}
+        rows={store.data || []}
         columns={columns}
         disableRowSelectionOnClick
         paginationModel={paginationModel}

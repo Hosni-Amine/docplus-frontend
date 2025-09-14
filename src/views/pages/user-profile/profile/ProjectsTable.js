@@ -144,7 +144,7 @@ const ProfileTable = () => {
       <DataGrid
         autoHeight
         pagination
-        rows={data}
+        rows={data || []}
         rowHeight={60}
         columns={columns}
         checkboxSelection

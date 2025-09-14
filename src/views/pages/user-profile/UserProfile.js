@@ -16,8 +16,14 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import MuiTabList from '@mui/lab/TabList'
 import CircularProgress from '@mui/material/CircularProgress'
 
+// ** Custom Hooks
+import useUser from 'src/hooks/useUser'
+
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
+
+// ** Third Party Imports
+import { useTranslation } from 'react-i18next'
 
 // ** Demo Components
 import Teams from 'src/views/pages/user-profile/teams'
@@ -55,14 +61,16 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
   }
 }))
 
-const UserProfile = ({ tab, data }) => {
+const UserProfile = ({ tab }) => {
   // ** State
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState(tab)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
 
   // ** Hooks
   const router = useRouter()
   const hideText = useMediaQuery(theme => theme.breakpoints.down('sm'))
+  const { user, loading: userLoading, error: userError } = useUser()
 
   const handleChange = (event, value) => {
     setIsLoading(true)
@@ -73,11 +81,7 @@ const UserProfile = ({ tab, data }) => {
       })
       .then(() => setIsLoading(false))
   }
-  useEffect(() => {
-    if (data) {
-      setIsLoading(false)
-    }
-  }, [data])
+
   useEffect(() => {
     if (tab && tab !== activeTab) {
       setActiveTab(tab)
@@ -85,11 +89,43 @@ const UserProfile = ({ tab, data }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab])
 
+  // ** Create user data object for components
+  const userData = user
+    ? {
+        about: [
+          { property: 'bio', value: `Welcome to ${user.email}'s profile`, icon: 'tabler:user' },
+          { property: 'country', value: 'Unknown', icon: 'tabler:map-pin' },
+          { property: 'contact', value: user.email, icon: 'tabler:mail' },
+          { property: 'website', value: 'https://example.com', icon: 'tabler:world' }
+        ],
+        contacts: [
+          { property: 'email', value: user.email, icon: 'tabler:mail' },
+          { property: 'phone', value: 'N/A', icon: 'tabler:phone' },
+          { property: 'address', value: 'N/A', icon: 'tabler:map-pin' }
+        ],
+        teams: [
+          {
+            property: 'name',
+            value: 'Development Team',
+            icon: 'tabler:users',
+            color: 'primary'
+          }
+        ],
+        overview: [
+          { property: 'projects', value: '12', icon: 'tabler:folder' },
+          { property: 'tasks', value: '28', icon: 'tabler:checklist' },
+          { property: 'connections', value: '1.2k', icon: 'tabler:users' }
+        ],
+        connections: [{ name: 'John Doe', avatar: '/images/avatars/1.png', connection: 'Connected' }],
+        teamsTech: [{ name: 'React', avatar: '/images/logos/react.png', members: 4 }]
+      }
+    : null
+
   const tabContentList = {
-    profile: <Profile data={data} />,
-    teams: <Teams data={data} />,
-    projects: <Projects data={data} />,
-    connections: <Connections data={data} />
+    profile: <Profile data={userData} />,
+    teams: <Teams data={userData} />,
+    projects: <Projects data={userData} />,
+    connections: <Connections data={userData} />
   }
 
   return (
@@ -113,7 +149,7 @@ const UserProfile = ({ tab, data }) => {
                     label={
                       <Box sx={{ display: 'flex', alignItems: 'center', ...(!hideText && { '& svg': { mr: 2 } }) }}>
                         <Icon fontSize='1.125rem' icon='tabler:user-check' />
-                        {!hideText && 'Profile'}
+                        {!hideText && t('userProfile.tabs.profile')}
                       </Box>
                     }
                   />
@@ -122,7 +158,7 @@ const UserProfile = ({ tab, data }) => {
                     label={
                       <Box sx={{ display: 'flex', alignItems: 'center', ...(!hideText && { '& svg': { mr: 2 } }) }}>
                         <Icon fontSize='1.125rem' icon='tabler:users' />
-                        {!hideText && 'Teams'}
+                        {!hideText && t('userProfile.tabs.teams')}
                       </Box>
                     }
                   />
@@ -131,7 +167,7 @@ const UserProfile = ({ tab, data }) => {
                     label={
                       <Box sx={{ display: 'flex', alignItems: 'center', ...(!hideText && { '& svg': { mr: 2 } }) }}>
                         <Icon fontSize='1.125rem' icon='tabler:layout-grid' />
-                        {!hideText && 'Projects'}
+                        {!hideText && t('userProfile.tabs.projects')}
                       </Box>
                     }
                   />
@@ -140,17 +176,23 @@ const UserProfile = ({ tab, data }) => {
                     label={
                       <Box sx={{ display: 'flex', alignItems: 'center', ...(!hideText && { '& svg': { mr: 2 } }) }}>
                         <Icon fontSize='1.125rem' icon='tabler:link' />
-                        {!hideText && 'Connections'}
+                        {!hideText && t('userProfile.tabs.connections')}
                       </Box>
                     }
                   />
                 </TabList>
               </Grid>
               <Grid item xs={12}>
-                {isLoading ? (
+                {userLoading || isLoading ? (
                   <Box sx={{ mt: 6, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
                     <CircularProgress sx={{ mb: 4 }} />
-                    <Typography>Loading...</Typography>
+                    <Typography>{t('common.loading')}</Typography>
+                  </Box>
+                ) : userError ? (
+                  <Box sx={{ mt: 6, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
+                    <Typography color='error' sx={{ mb: 2 }}>
+                      {t('userProfile.header.error')}: {userError}
+                    </Typography>
                   </Box>
                 ) : (
                   <TabPanel sx={{ p: 0 }} value={activeTab}>
