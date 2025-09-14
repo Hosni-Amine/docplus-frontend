@@ -153,7 +153,7 @@ export const AuthService = {
   async forgotPassword(email) {
     try {
       console.log('Sending request with email:', email)
-      const url = `${API_CONFIG.BASE_URL}/api/auth/request-reset-password`
+      const url = '/api/auth/request-reset-password'
       console.log('Request URL:', url)
 
       const response = await fetch(url, {
@@ -188,7 +188,7 @@ export const AuthService = {
 
   async resetPassword(token, password) {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/auth/reset-password`, {
+      const response = await fetch('/api/auth/reset-password', {
         method: 'PATCH',
         headers: API_CONFIG.HEADERS,
         body: JSON.stringify({
