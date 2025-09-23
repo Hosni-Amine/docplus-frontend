@@ -16,8 +16,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import MuiTabList from '@mui/lab/TabList'
 import CircularProgress from '@mui/material/CircularProgress'
 
-// ** Custom Hooks
-import useUser from 'src/hooks/useUser'
+import { useAuth } from 'src/auth/context/AuthContext'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
@@ -70,7 +69,7 @@ const UserProfile = ({ tab }) => {
   // ** Hooks
   const router = useRouter()
   const hideText = useMediaQuery(theme => theme.breakpoints.down('sm'))
-  const { user, loading: userLoading, error: userError } = useUser()
+  const { user, loading: userLoading } = useAuth()
 
   const handleChange = (event, value) => {
     setIsLoading(true)
@@ -188,7 +187,7 @@ const UserProfile = ({ tab }) => {
                     <CircularProgress sx={{ mb: 4 }} />
                     <Typography>{t('common.loading')}</Typography>
                   </Box>
-                ) : userError ? (
+                ) : !user ? (
                   <Box sx={{ mt: 6, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
                     <Typography color='error' sx={{ mb: 2 }}>
                       {t('userProfile.header.error')}: {userError}

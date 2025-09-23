@@ -7,18 +7,19 @@ const path = require('path')
 
 module.exports = {
   trailingSlash: true,
-  reactStrictMode: false,
+  reactStrictMode: true,
   async redirects() {
     return [
       {
         source: '/',
-        destination: '/login',
+        // TODO: redirect to MAIN DASHBOARD PAGE
+        destination: '/auth/login',
         permanent: false
       }
     ]
   },
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://docplus-backend-9lvk.onrender.com'
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL
 
     return [
       {

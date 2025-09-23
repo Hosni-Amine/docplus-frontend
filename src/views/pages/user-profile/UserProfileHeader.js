@@ -1,6 +1,3 @@
-// ** React Imports
-import { useState, useEffect } from 'react'
-
 // ** MUI Components
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -12,7 +9,7 @@ import CardContent from '@mui/material/CardContent'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // ** Custom Hooks
-import useUser from 'src/hooks/useUser'
+import { useAuth } from 'src/auth/context/AuthContext'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
@@ -33,7 +30,7 @@ const ProfilePicture = styled('img')(({ theme }) => ({
 const UserProfileHeader = () => {
   // ** Hooks
   const { t } = useTranslation()
-  const { user, loading, error } = useUser()
+  const { user, loading } = useAuth()
 
   // ** Default values
   const designationIcon = 'tabler:briefcase'
@@ -46,19 +43,6 @@ const UserProfileHeader = () => {
       <Card>
         <Box sx={{ p: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <CircularProgress />
-        </Box>
-      </Card>
-    )
-  }
-
-  // ** Show error state
-  if (error) {
-    return (
-      <Card>
-        <Box sx={{ p: 4, textAlign: 'center' }}>
-          <Typography color='error'>
-            {t('userProfile.header.error')}: {error}
-          </Typography>
         </Box>
       </Card>
     )

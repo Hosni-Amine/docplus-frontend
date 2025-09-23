@@ -6,31 +6,19 @@
 export const AUTH_CONFIG = {
   // API Endpoints
   endpoints: {
-    login: '/api/user',
-    register: '/api/user',
     me: '/api/user/me',
     requestOTP: '/api/auth/request-otp',
-    verifyOTP: '/api/auth/verify-otp',
-    forgotPassword: '/api/auth/request-reset-password',
-    resetPassword: '/api/auth/reset-password'
+    verifyOTP: '/api/auth/verify-otp'
   },
 
   // Storage Keys
   storage: {
-    token: 'accessToken',
-    user: 'userData',
-    refreshToken: 'refreshToken'
-  },
-
-  // Token Configuration
-  token: {
-    expiration: 'refreshToken', // 'logout' | 'refreshToken'
-    refreshThreshold: 5 * 60 * 1000 // 5 minutes before expiry
+    token: 'accessToken'
   },
 
   // Routes
   routes: {
-    login: '/login',
+    login: '/auth/login',
     home: '/dashboards/ecommerce',
     unauthorized: '/401'
   },
