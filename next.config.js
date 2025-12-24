@@ -13,7 +13,7 @@ module.exports = {
       {
         source: '/',
         // TODO: redirect to MAIN DASHBOARD PAGE
-        destination: '/auth/login',
+        destination: '/apps/demandes/list',
         permanent: false
       }
     ]

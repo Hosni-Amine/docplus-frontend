@@ -4,17 +4,27 @@ export const AppAbility = Ability
 
 /**
  * Please define your own Ability rules according to your app requirements.
- * We have just shown Admin and Client rules for demo purpose where
- * admin can manage everything and client can just visit ACL page
+ * Role-based permissions:
+ * - ADMIN: Can manage everything
+ * - VALIDATEUR: Can read, create, update, delete (full CRUD) + can read dashboards
+ * - DEMANDEUR: Can read and create only + can read dashboards
  */
 const defineRulesFor = (role, subject) => {
   const { can, rules } = new AbilityBuilder(AppAbility)
   if (role === 'ADMIN') {
     can('manage', 'all')
-  } else if (role === 'client') {
-    can(['read'], 'acl-page')
+  } else if (role === 'VALIDATEUR') {
+    can('read', 'all')
+    if (subject && subject !== 'all') {
+      can(['read', 'create', 'update', 'delete'], subject)
+    }
+  } else if (role === 'DEMANDEUR') {
+    can('read', 'all')
+    if (subject && subject !== 'all') {
+      can(['read', 'create'], subject)
+    }
   } else {
-    can(['read', 'create', 'update', 'delete'], subject)
+    can(['read'], subject)
   }
 
   return rules
@@ -29,7 +39,7 @@ export const buildAbilityFor = (role, subject) => {
 }
 
 export const defaultACLObj = {
-  action: 'manage',
+  action: 'read',
   subject: 'all'
 }
 

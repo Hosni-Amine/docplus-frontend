@@ -715,6 +715,27 @@ const searchData = [
     icon: 'tabler:shield',
     title: 'Access Control (ACL)',
     category: 'chartsMisc'
+  },
+  {
+    id: 103,
+    url: '/apps/demandes/list',
+    icon: 'tabler:file-request',
+    title: 'Liste des demandes',
+    category: 'appsPages'
+  },
+  {
+    id: 104,
+    url: '/apps/demandes/create',
+    icon: 'tabler:file-plus',
+    title: 'Créer une demande',
+    category: 'appsPages'
+  },
+  {
+    id: 105,
+    url: '/apps/formulaire/list',
+    icon: 'tabler:file-text',
+    title: 'Liste des formulaires',
+    category: 'appsPages'
   }
 ]
 

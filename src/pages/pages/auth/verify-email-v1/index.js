@@ -199,7 +199,7 @@ const VerifyEmailV1 = () => {
 
         // Wait a moment for auth context to update, then navigate
         setTimeout(() => {
-          router.push('/dashboards/analytics')
+          router.push('/apps/demandes/list')
         }, 200)
       } else {
         setError(result.error || 'Invalid OTP code')

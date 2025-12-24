@@ -8,9 +8,13 @@ const Home = () => {
 
   useEffect(() => {
     if (!auth.loading) {
-      if (auth.user) {
-        // User is authenticated, redirect to dashboard
-        router.replace('/dashboards/analytics')
+      console.log(auth.user?.role)
+      if (auth.user?.role === 'ADMIN') {
+        router.replace('/apps/user/list')
+      } else if (auth.user?.role === 'VALIDATEUR') {
+        router.replace('/apps/formulaire/list')
+      } else if (auth.user?.role === 'DEMANDEUR') {
+        router.replace('/apps/formulaire/list')
       } else {
         // User is not authenticated, redirect to login
         router.replace('/login')

@@ -19,7 +19,7 @@ export const AUTH_CONFIG = {
   // Routes
   routes: {
     login: '/auth/login',
-    home: '/dashboards/ecommerce',
+    home: '/apps/demandes/list',
     unauthorized: '/401'
   },
 

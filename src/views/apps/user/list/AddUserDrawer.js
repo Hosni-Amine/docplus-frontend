@@ -21,11 +21,8 @@ import { useForm, Controller } from 'react-hook-form'
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
-// ** Store Imports
-import { useDispatch, useSelector } from 'react-redux'
-
-// ** Actions Imports
-import { addUser } from 'src/store/apps/user/index'
+// ** API Import
+import axiosInstance from 'src/configs/axios.config'
 
 const showErrors = (field, valueLen, min) => {
   if (valueLen === 0) {
@@ -48,11 +45,12 @@ const schema = yup.object().shape({
   email: yup.string().email().required(),
   phone: yup
     .string()
-    .matches(/^\+?[1-9]\d{1,14}$/, 'Please enter a valid phone number')
-    .required('Phone number is required'),
+    .matches(/^[0-9]+$/, 'Veuillez entrer un numéro de téléphone valide (chiffres uniquement)')
+    .min(8, 'Le numéro de téléphone doit contenir au moins 8 chiffres')
+    .required('Le numéro de téléphone est requis'),
   fullName: yup
     .string()
-    .min(3, obj => showErrors('Full Name', obj.value.length, obj.min))
+    .min(3, obj => showErrors('Nom complet', obj.value.length, obj.min))
     .required()
 })
 
@@ -64,14 +62,11 @@ const defaultValues = {
 
 const SidebarAddUser = props => {
   // ** Props
-  const { open, toggle } = props
+  const { open, toggle, onUserAdded } = props
 
   // ** State
-  const [role, setRole] = useState('DOCTOR')
-
-  // ** Hooks
-  const dispatch = useDispatch()
-  const store = useSelector(state => state.user)
+  const [role, setRole] = useState('ADMIN')
+  const [loading, setLoading] = useState(false)
 
   const {
     reset,
@@ -88,32 +83,49 @@ const SidebarAddUser = props => {
 
   const onSubmit = async data => {
     try {
-      const response = await dispatch(
-        addUser({
-          email: data.email,
-          fullname: data.fullName,
-          phone: data.phone,
-          role: role
-        })
-      ).unwrap()
+      setLoading(true)
 
-      if (response.status === 201) {
+      const response = await axiosInstance.post('/api/user', {
+        email: data.email,
+        fullname: data.fullName,
+        phone: data.phone,
+        role: role
+      })
+
+      if (response.data && response.data.status === 201) {
         toggle()
         reset()
-      } else if (response.status === 400) {
+        setRole('DEMANDEUR')
+
+        // Call the callback to refresh the user list
+        if (onUserAdded) {
+          onUserAdded()
+        }
+      } else if (response.data && response.data.status === 400) {
         setError('email', {
-          message: response.message
+          message: response.data.message || 'Email already exists'
         })
       } else {
-        console.error('Error creating user:', response)
+        console.error('Error creating user:', response.data)
       }
     } catch (error) {
       console.error('Error creating user:', error)
+      if (error.response?.data?.status === 400) {
+        setError('email', {
+          message: error.response.data.message || 'Email already exists'
+        })
+      } else {
+        setError('email', {
+          message: 'An error occurred while creating the user'
+        })
+      }
+    } finally {
+      setLoading(false)
     }
   }
 
   const handleClose = () => {
-    setRole('DOCTOR')
+    setRole('DEMANDEUR')
     setValue('phone', '')
     toggle()
     reset()
@@ -129,7 +141,7 @@ const SidebarAddUser = props => {
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <Header>
-        <Typography variant='h5'>Add Doctor</Typography>
+        <Typography variant='h5'>Ajouter un utilisateur</Typography>
         <IconButton
           size='small'
           onClick={handleClose}
@@ -157,9 +169,9 @@ const SidebarAddUser = props => {
                 fullWidth
                 value={value}
                 sx={{ mb: 4 }}
-                label='Full Name'
+                label='Nom complet'
                 onChange={onChange}
-                placeholder='John Doe'
+                placeholder='Jean Dupont'
                 error={Boolean(errors.fullName)}
                 {...(errors.fullName && { helperText: errors.fullName.message })}
               />
@@ -178,7 +190,7 @@ const SidebarAddUser = props => {
                 sx={{ mb: 4 }}
                 onChange={onChange}
                 error={Boolean(errors.email)}
-                placeholder='johndoe@email.com'
+                placeholder='jean.dupont@email.com'
                 {...(errors.email && { helperText: errors.email.message })}
               />
             )}
@@ -190,17 +202,14 @@ const SidebarAddUser = props => {
             render={({ field: { value, onChange } }) => (
               <CustomTextField
                 fullWidth
+                type='number'
                 value={value}
                 sx={{ mb: 4 }}
-                label='Phone'
+                label='Téléphone'
                 onChange={onChange}
-                placeholder='+1234567890'
+                placeholder='33123456789'
                 error={Boolean(errors.phone)}
                 {...(errors.phone && { helperText: errors.phone.message })}
-                inputProps={{
-                  inputMode: 'numeric',
-                  pattern: '[0-9]*'
-                }}
               />
             )}
           />
@@ -209,18 +218,19 @@ const SidebarAddUser = props => {
             fullWidth
             value={role}
             sx={{ mb: 6 }}
-            label='Select Role'
+            label='Sélectionner un rôle'
             onChange={e => setRole(e.target.value)}
           >
-            <MenuItem value='DOCTOR'>Doctor</MenuItem>
+            <MenuItem value='DEMANDEUR'>Demandeur</MenuItem>
+            <MenuItem value='VALIDATEUR'>Validateur</MenuItem>
             <MenuItem value='ADMIN'>Admin</MenuItem>
           </CustomTextField>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Button type='submit' variant='contained' sx={{ mr: 3 }}>
-              Submit
+            <Button type='submit' variant='contained' sx={{ mr: 3 }} disabled={loading}>
+              {loading ? 'Création...' : 'Créer'}
             </Button>
-            <Button variant='tonal' color='secondary' onClick={handleClose}>
-              Cancel
+            <Button variant='tonal' color='secondary' onClick={handleClose} disabled={loading}>
+              Annuler
             </Button>
           </Box>
         </form>

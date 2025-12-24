@@ -112,7 +112,8 @@ const LoginPage = () => {
       setError('')
       const result = await auth.verifyOTP(email, otp, otpConfirmationToken)
       if (result.success) {
-        router.push(AUTH_CONFIG.routes.home)
+        console.log('result', result)
+        router.push('/')
       } else {
         setError(t('form.invalid-otp'))
       }
